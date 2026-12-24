@@ -66,3 +66,22 @@ export default function lint(source) {
         .slice(0, 20)
         .map(({ offset, message }) => ({ line: css.slice(0, offset).split('\n').length, message }));
 }
+
+/** Goes to the lines with a mistake. The editor highlights every line that has a cursor. */
+export function show(problems) {
+    const editor = Alpine.raw(Alpine.$data(document.querySelector('.cm-editor')).editor);
+    const { doc, selection } = editor.state;
+    const { constructor: Selection } = selection;
+
+    editor.dispatch({
+        selection: Selection.create(problems.map(({ line }) => Selection.cursor(doc.line(line).to))),
+        scrollIntoView: true,
+    });
+
+    // Back to one cursor before typing, or it would edit every line
+    editor.contentDOM.addEventListener(
+        'focus',
+        () => editor.dispatch({ selection: { anchor: editor.state.selection.main.head } }),
+        { once: true },
+    );
+}

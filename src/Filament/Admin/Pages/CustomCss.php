@@ -85,7 +85,16 @@ class CustomCss extends Page
 
                     return <<<JS
                         import({$url})
-                            .then((lint) => lint.default(\$wire.data.css ?? ''))
+                            .then(({ default: lint, show }) => {
+                                const problems = lint(\$wire.data.css ?? '')
+
+                                if (problems.length) {
+                                    // On its own, so the list still opens if this fails
+                                    setTimeout(() => show(problems))
+                                }
+
+                                return problems
+                            })
                             .catch(() => [])
                             .then((problems) => \$wire.mountAction('save', { problems }))
                         JS;
@@ -103,9 +112,15 @@ class CustomCss extends Page
     /** @param  array<array{line: int, message: string}>  $problems */
     private function listProblems(array $problems): HtmlString
     {
-        return new HtmlString(collect($problems)
+        $lines = collect($problems)
             ->map(fn (array $problem) => e(trans('custom-css::strings.problem', $problem)))
-            ->implode('<br>'));
+            ->implode('<br>');
+
+        // The linter puts a cursor on each of these lines, which makes them active
+        return new HtmlString($lines . '<style>
+            .cm-editor .cm-activeLine { background: var(--danger-300) !important; }
+            .dark .cm-editor .cm-activeLine { background: var(--danger-900) !important; }
+        </style>');
     }
 
     /** Without this, a link could open the save panel with its own text in it. */
