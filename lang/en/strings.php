@@ -2,7 +2,8 @@
 
 return [
     'title' => 'Custom CSS',
-    'help' => 'If your CSS breaks a page, add :query to its address to load it without your CSS. Fonts and images go in storage/app/public, linked by name, like url(font.woff2).',
+    'help' => 'Fonts and images go in storage/app/public. Use them by name, like url(font.woff2).',
+    'help_link' => 'More help on GitHub',
     'problems' => 'Check your CSS',
     'problem' => 'Line :line: :message',
     'save_anyway' => 'Save anyway',

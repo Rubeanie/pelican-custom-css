@@ -66,7 +66,7 @@ class CustomCss extends Page
                     ->label(trans('custom-css::strings.title'))
                     ->hiddenLabel()
                     ->language(Language::Css)
-                    ->helperText(trans('custom-css::strings.help', ['query' => '?custom-css=off'])),
+                    ->helperText(fn () => CustomCssPlugin::view('editor', [])),
             ]);
     }
 
