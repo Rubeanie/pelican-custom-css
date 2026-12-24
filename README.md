@@ -35,6 +35,23 @@ Each area has its own class: `.fi-panel-admin`, `.fi-panel-app` (the server list
 
 It's plain CSS, so Tailwind's `@apply` won't work. Tabs that are already open may need a refresh to show a change.
 
+## Fonts and images
+
+Put them in the panel's `storage/app/public` folder (`/pelican-data/storage` in Docker) and link to them by name:
+
+```css
+@font-face {
+    font-family: "My Font";
+    src: url(my-font.woff2);
+}
+
+:root {
+    --font-family: "My Font";
+}
+```
+
+Subfolders work too, like `url(images/logo.png)`. Files anywhere else on the server won't load. You can also link to a full web address, but every visitor's browser then contacts that site.
+
 ## If your CSS breaks the panel
 
 Add `?custom-css=off` to any panel address, such as `/admin/custom-css?custom-css=off`, to load that page without your CSS. It works for anyone who can edit the CSS, and on the login page.

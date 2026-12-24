@@ -65,7 +65,7 @@ class CustomCss extends Page
                     ->hiddenLabel()
                     ->language(Language::Css)
                     ->rule(new ClosedCss())
-                    ->helperText(trans('custom-css::strings.recovery', ['query' => '?custom-css=off'])),
+                    ->helperText(trans('custom-css::strings.help', ['query' => '?custom-css=off'])),
             ]);
     }
 
