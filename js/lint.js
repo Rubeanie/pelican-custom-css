@@ -2,39 +2,67 @@ import { getCSSLanguageService, TextDocument } from 'vscode-css-languageservice'
 
 const service = getCSSLanguageService();
 
-// Only point out mistakes, not style
+// Leave out advice on style
 service.configure({
-    validate: true,
-    lint: {
-        emptyRules: 'ignore',
-        vendorPrefix: 'ignore',
-        propertyIgnoredDueToDisplay: 'ignore',
-        fontFaceProperties: 'ignore',
-        hexColorLength: 'warning',
-        argumentsInColorFunction: 'warning',
-    },
+    lint: { emptyRules: 'ignore', vendorPrefix: 'ignore', propertyIgnoredDueToDisplay: 'ignore' },
 });
 
-/** Returns the first mistakes as [{ line, message }]. */
-export default function lint(css) {
+// Strings, url()s, escapes and finished comments match first, so nothing inside them counts
+const TOKENS = /"(?:[^"\\\n]|\\[^])*"|'(?:[^'\\\n]|\\[^])*'|\burl\((?:[^"'()\\]|\\[^])*\)|\\[^]|\/\*(?:[^]*?\*\/)?|\*\/(?!\*)|\}\s*;|[{}"']/gi;
+
+/** Finds mistakes that make browsers drop CSS but that the checker misses, or reports far from where they are. */
+function findUnbalanced(css) {
+    const open = [];
+
+    for (const { 0: token, index: offset } of css.matchAll(TOKENS)) {
+        if (token === '{') {
+            open.push({ offset, message: '} expected', isError: true });
+        } else if (token.startsWith('}')) {
+            open.pop();
+
+            // Harmless inside a rule, but between rules it takes the next one with it
+            if (token.endsWith(';') && open.length === 0) {
+                return [{ offset, message: 'unexpected ; after }', isError: true }];
+            }
+        } else if (token === '*/') {
+            return [{ offset, message: 'unexpected */', isError: true }];
+        } else if (['/*', '"', "'"].includes(token)) {
+            return [{ offset, message: `${token === '/*' ? '*/' : token} expected`, isError: true }];
+        }
+    }
+
+    return open.slice(-1);
+}
+
+/** Returns up to 20 mistakes as [{ line, message }], stopping at the first syntax error. */
+export default function lint(source) {
+    const css = source.replace(/\r\n?/g, '\n');
     const document = TextDocument.create('custom.css', 'css', 1, css);
+
     const problems = service
         .doValidation(document, service.parseStylesheet(document))
-        .sort((a, b) => a.range.start.line - b.range.start.line);
+        .map(({ range, code, message, severity }) => {
+            let offset = document.offsetAt(range.start);
 
-    // Whatever follows a syntax error is often only a result of it
-    const error = problems.findIndex(({ severity }) => severity === 1);
-
-    return problems
-        .slice(0, Math.min(error < 0 ? 20 : error + 1, 20))
-        .map(({ range, code, message }) => {
-            let before = css.slice(0, document.offsetAt(range.start));
-
-            // The parser only notices a missing semicolon at the next property, so go back to the line without it
+            // A missing semicolon is only noticed at the next property, so go back over that and any comments
             if (code === 'css-semicolonexpected') {
-                before = before.replace(/\s*[\w-]*\s*$/, '');
+                offset = css
+                    .slice(0, offset)
+                    .replace(/(?<![\w-])[\w-]+\s*$/, '')
+                    .replace(/(?:\s*\/\*(?:[^*]|\*(?!\/))*\*\/)+\s*$/, '')
+                    .trimEnd().length;
             }
 
-            return { line: before.split('\n').length, message };
-        });
+            return { offset, message, isError: severity === 1 };
+        })
+        .concat(findUnbalanced(css))
+        .sort((a, b) => a.offset - b.offset);
+
+    // What follows a syntax error is often only a result of it
+    const firstError = problems.findIndex(({ isError }) => isError);
+
+    return problems
+        .slice(0, firstError + 1 || undefined)
+        .slice(0, 20)
+        .map(({ offset, message }) => ({ line: css.slice(0, offset).split('\n').length, message }));
 }
