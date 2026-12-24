@@ -11,9 +11,11 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Js;
 use Rubeanie\CustomCss\CustomCssPlugin;
-use Rubeanie\CustomCss\Rules\ClosedCss;
 
 /**
  * @property Schema $form
@@ -64,7 +66,6 @@ class CustomCss extends Page
                     ->label(trans('custom-css::strings.title'))
                     ->hiddenLabel()
                     ->language(Language::Css)
-                    ->rule(new ClosedCss())
                     ->helperText(trans('custom-css::strings.help', ['query' => '?custom-css=off'])),
             ]);
     }
@@ -77,9 +78,37 @@ class CustomCss extends Page
                 ->hiddenLabel()
                 ->icon(TablerIcon::DeviceFloppy)
                 ->tooltip(trans('filament-panels::resources/pages/edit-record.form.actions.save.label'))
-                ->action('save')
-                ->keyBindings(['mod+s']),
+                ->keyBindings(['mod+s'])
+                // Check the CSS in the browser first. If the check can't load, save without it.
+                ->alpineClickHandler(fn () => <<<JS
+                    import({$this->lintUrl()})
+                        .then((lint) => lint.default(\$wire.data.css ?? ''))
+                        .catch(() => [])
+                        .then((problems) => \$wire.mountAction('save', { problems }))
+                    JS)
+                ->modalHidden(fn (array $arguments) => blank($arguments['problems'] ?? null))
+                ->modalHeading(trans('custom-css::strings.problems'))
+                ->modalDescription(fn (array $arguments) => $this->listProblems($arguments['problems'] ?? []))
+                ->modalSubmitActionLabel(trans('custom-css::strings.save_anyway'))
+                ->slideOver() // keeps the code visible
+                ->modalWidth(Width::Medium)
+                ->action(fn () => $this->save()),
         ];
+    }
+
+    private function lintUrl(): string
+    {
+        return Js::from(route('filament.admin.custom-css.lint', [
+            'v' => md5_file(plugin_path('custom-css', 'dist', 'lint.js')),
+        ]))->toHtml();
+    }
+
+    /** @param  array<array{line: int, message: string}>  $problems */
+    private function listProblems(array $problems): HtmlString
+    {
+        return new HtmlString(collect($problems)
+            ->map(fn (array $problem) => e(trans('custom-css::strings.problem', $problem)))
+            ->implode('<br>'));
     }
 
     public function save(): void

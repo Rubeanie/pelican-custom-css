@@ -5,7 +5,7 @@
 A [Pelican](https://pelican.dev) plugin that adds a CSS editor to the admin area, for small changes that don't need a whole theme.
 
 - CSS editor with syntax highlighting
-- Won't save CSS with an unclosed bracket, quote or comment, and tells you the line
+- Points out mistakes before saving, like a missing semicolon or a mistyped property, using VS Code's CSS checker
 - Applies to every panel page, including login and error pages
 - Loads after the active theme, so you can override it
 - No build step
@@ -34,6 +34,8 @@ Install the plugin, open **Custom CSS** in the admin area, write your CSS and sa
 ```
 
 Each area has its own class: `.fi-panel-admin`, `.fi-panel-app` (the server list) and `.fi-panel-server`. Use your browser's inspector to find the class of anything else.
+
+If the check finds a mistake, it tells you the line and lets you save anyway. It may not know the newest CSS yet.
 
 It's plain CSS, so Tailwind's `@apply` won't work. Tabs that are already open may need a refresh to show a change.
 

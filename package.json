@@ -1,0 +1,11 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "esbuild js/lint.js --bundle --minify --format=esm --main-fields=module,main --outfile=dist/lint.js"
+    },
+    "devDependencies": {
+        "esbuild": "^0.28.0",
+        "vscode-css-languageservice": "^6.3.10"
+    }
+}

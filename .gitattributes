@@ -3,3 +3,8 @@
 /.github export-ignore
 /.gitattributes export-ignore
 /.gitignore export-ignore
+/js export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+
+/dist/lint.js linguist-generated -diff
