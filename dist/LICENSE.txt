@@ -1,10 +1,14 @@
-lint.js contains these packages, all copyright (c) Microsoft Corporation:
-vscode-css-languageservice, vscode-languageserver-types,
-vscode-languageserver-textdocument, vscode-uri and @vscode/l10n
+editor.js contains these packages, all under the MIT License below:
+
+- vscode-css-languageservice, vscode-languageserver-types,
+  vscode-languageserver-textdocument, vscode-uri and @vscode/l10n
+  Copyright (c) Microsoft Corporation
+- @codemirror/lint
+  Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- crelt
+  Copyright (C) 2020 by Marijn Haverbeke <marijn@haverbeke.berlin>
 
 The MIT License (MIT)
-
-Copyright (c) Microsoft
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

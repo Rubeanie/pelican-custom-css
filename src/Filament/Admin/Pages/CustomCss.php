@@ -8,12 +8,11 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\CodeEditor;
 use Filament\Forms\Components\CodeEditor\Enums\Language;
 use Filament\Notifications\Notification;
+use Filament\Pages\Concerns\HasUnsavedDataChangesAlert;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Schema;
-use Filament\Support\Enums\Width;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\HtmlString;
 use Illuminate\Support\Js;
 use Rubeanie\CustomCss\CustomCssPlugin;
 
@@ -22,6 +21,8 @@ use Rubeanie\CustomCss\CustomCssPlugin;
  */
 class CustomCss extends Page
 {
+    use HasUnsavedDataChangesAlert;
+
     protected static string|BackedEnum|null $navigationIcon = TablerIcon::FileTypeCss;
 
     /** @var array<string, mixed>|null */
@@ -49,7 +50,7 @@ class CustomCss extends Page
 
     public function mount(): void
     {
-        $this->form->fill(['css' => Storage::disk('public')->get(CustomCssPlugin::FILE)]);
+        $this->form->fill(['css' => Storage::disk('public')->get(CustomCssPlugin::FILE) ?? '']);
     }
 
     public function content(Schema $schema): Schema
@@ -66,7 +67,7 @@ class CustomCss extends Page
                     ->label(trans('custom-css::strings.title'))
                     ->hiddenLabel()
                     ->language(Language::Css)
-                    ->helperText(fn () => CustomCssPlugin::view('editor', [])),
+                    ->helperText(fn () => CustomCssPlugin::view('editor', ['script' => $this->script()])),
             ]);
     }
 
@@ -79,57 +80,28 @@ class CustomCss extends Page
                 ->icon(TablerIcon::DeviceFloppy)
                 ->tooltip(trans('filament-panels::resources/pages/edit-record.form.actions.save.label'))
                 ->keyBindings(['mod+s'])
-                // Check the CSS in the browser first. If the check can't load, save without it.
+                ->livewireTarget('save')
+                // The browser checks the CSS first. If the check can't load, save without it.
                 ->alpineClickHandler(function () {
-                    $url = Js::from(static::getUrl() . '/lint.js?v=' . md5_file(plugin_path('custom-css', 'dist', 'lint.js')));
+                    $script = Js::from($this->script());
+                    $strings = Js::from(trans('custom-css::strings.check'));
 
                     return <<<JS
-                        import({$url})
-                            .then(({ default: lint, show }) => {
-                                const problems = lint(\$wire.data.css ?? '')
-
-                                if (problems.length) {
-                                    // On its own, so the list still opens if this fails
-                                    setTimeout(() => show(problems))
-                                }
-
-                                return problems
-                            })
-                            .catch(() => [])
-                            .then((problems) => \$wire.mountAction('save', { problems }))
+                        import({$script})
+                            .then(({ save }) => save(\$wire, {$strings}))
+                            .catch((error) => (console.error(error), \$wire.save()))
                         JS;
-                })
-                ->modalHidden(fn (array $arguments) => blank($arguments['problems'] ?? null))
-                ->modalHeading(trans('custom-css::strings.problems'))
-                ->modalDescription(fn (array $arguments) => $this->listProblems($arguments['problems'] ?? []))
-                ->modalSubmitActionLabel(trans('custom-css::strings.save_anyway'))
-                ->slideOver() // keeps the code visible
-                ->modalWidth(Width::Medium)
-                ->action(fn () => $this->save()),
+                }),
         ];
     }
 
-    /** @param  array<array{line: int, message: string}>  $problems */
-    private function listProblems(array $problems): HtmlString
+    protected function hasUnsavedDataChangesAlert(): bool
     {
-        $lines = collect($problems)
-            ->map(fn (array $problem) => e(trans('custom-css::strings.problem', $problem)))
-            ->implode('<br>');
-
-        // The linter puts a cursor on each of these lines, which makes them active
-        return new HtmlString($lines . '<style>
-            .cm-editor .cm-activeLine { background: var(--danger-300) !important; }
-            .dark .cm-editor .cm-activeLine { background: var(--danger-900) !important; }
-        </style>');
+        return true;
     }
 
-    /** Without this, a link could open the save panel with its own text in it. */
-    public function getDefaultActionUrlIdentifier(): ?string
-    {
-        return null;
-    }
-
-    public function save(): void
+    /** Returns the new stylesheet's <link>, or null when saving failed. */
+    public function save(bool $reload = true): ?string
     {
         $css = $this->form->getState()['css'];
         $disk = Storage::disk('public');
@@ -143,8 +115,21 @@ class CustomCss extends Page
             ->status($saved ? 'success' : 'danger')
             ->send();
 
-        if ($saved) {
+        if (!$saved) {
+            return null;
+        }
+
+        $this->rememberData();
+
+        if ($reload) {
             $this->redirect(static::getUrl());
         }
+
+        return CustomCssPlugin::link();
+    }
+
+    private function script(): string
+    {
+        return static::getUrl() . '/editor.js?v=' . md5_file(plugin_path('custom-css', 'dist', 'editor.js'));
     }
 }

@@ -35,7 +35,7 @@ Install the plugin, open **Custom CSS** in the admin area, write your CSS and sa
 
 Each area has its own class: `.fi-panel-admin`, `.fi-panel-app` (the server list) and `.fi-panel-server`. Use your browser's inspector to find the class of anything else.
 
-If the check finds a mistake, it highlights the line and lets you save anyway. It may not know the newest CSS yet.
+If your CSS has a mistake, it's listed under the code instead of being saved, often with a **Fix** button. You can always save anyway: the check may not know the newest CSS yet.
 
 It's plain CSS, so Tailwind's `@apply` won't work. Tabs that are already open may need a refresh to show a change.
 

@@ -2,9 +2,11 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "esbuild js/lint.js --bundle --minify --format=esm --outfile=dist/lint.js"
+        "build": "esbuild js/editor.js --bundle --minify --format=esm --alias:@codemirror/state=./js/codemirror/state.cjs --alias:@codemirror/view=./js/codemirror/view.cjs --outfile=dist/editor.js"
     },
     "devDependencies": {
+        "@codemirror/lint": "^6.9.8",
+        "crelt": "^1.0.7",
         "esbuild": "^0.28.0",
         "vscode-css-languageservice": "^6.3.10"
     }

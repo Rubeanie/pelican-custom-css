@@ -26,7 +26,7 @@ jobs:
         with:
           php-version: 8.4
           coverage: none
-      # dist/lint.js is committed, so check that it matches its source and lock file
+      # dist/editor.js is committed, so check that it matches its source and lock file
       - run: npm ci --ignore-scripts && npm run build && git diff --exit-code dist
         working-directory: plugins/custom-css
       - run: composer install --no-interaction --no-progress --no-scripts

@@ -23,7 +23,7 @@ class CustomCssPlugin implements Plugin
     {
         $panel
             ->pages([CustomCss::class])
-            ->authenticatedRoutes(fn () => Route::get('custom-css/lint.js', [self::class, 'script']));
+            ->authenticatedRoutes(fn () => Route::get('custom-css/editor.js', [self::class, 'script']));
     }
 
     public function boot(Panel $panel): void {}
@@ -56,7 +56,7 @@ class CustomCssPlugin implements Plugin
     {
         // The response carries a session cookie, so only the browser may cache it
         return response()
-            ->file(plugin_path($this->getId(), 'dist', 'lint.js'), ['Content-Type' => 'text/javascript'])
+            ->file(plugin_path($this->getId(), 'dist', 'editor.js'), ['Content-Type' => 'text/javascript'])
             ->setCache(['private' => true, 'max_age' => 31536000, 'immutable' => true]);
     }
 }

@@ -7,4 +7,4 @@
 /package.json export-ignore
 /package-lock.json export-ignore
 
-/dist/lint.js linguist-generated -diff
+/dist/editor.js linguist-generated -diff
