@@ -80,12 +80,16 @@ class CustomCss extends Page
                 ->tooltip(trans('filament-panels::resources/pages/edit-record.form.actions.save.label'))
                 ->keyBindings(['mod+s'])
                 // Check the CSS in the browser first. If the check can't load, save without it.
-                ->alpineClickHandler(fn () => <<<JS
-                    import({$this->lintUrl()})
-                        .then((lint) => lint.default(\$wire.data.css ?? ''))
-                        .catch(() => [])
-                        .then((problems) => \$wire.mountAction('save', { problems }))
-                    JS)
+                ->alpineClickHandler(function () {
+                    $url = Js::from(static::getUrl() . '/lint.js?v=' . md5_file(plugin_path('custom-css', 'dist', 'lint.js')));
+
+                    return <<<JS
+                        import({$url})
+                            .then((lint) => lint.default(\$wire.data.css ?? ''))
+                            .catch(() => [])
+                            .then((problems) => \$wire.mountAction('save', { problems }))
+                        JS;
+                })
                 ->modalHidden(fn (array $arguments) => blank($arguments['problems'] ?? null))
                 ->modalHeading(trans('custom-css::strings.problems'))
                 ->modalDescription(fn (array $arguments) => $this->listProblems($arguments['problems'] ?? []))
@@ -96,19 +100,18 @@ class CustomCss extends Page
         ];
     }
 
-    private function lintUrl(): string
-    {
-        return Js::from(route('filament.admin.custom-css.lint', [
-            'v' => md5_file(plugin_path('custom-css', 'dist', 'lint.js')),
-        ]))->toHtml();
-    }
-
     /** @param  array<array{line: int, message: string}>  $problems */
     private function listProblems(array $problems): HtmlString
     {
         return new HtmlString(collect($problems)
             ->map(fn (array $problem) => e(trans('custom-css::strings.problem', $problem)))
             ->implode('<br>'));
+    }
+
+    /** Without this, a link could open the save panel with its own text in it. */
+    public function getDefaultActionUrlIdentifier(): ?string
+    {
+        return null;
     }
 
     public function save(): void
