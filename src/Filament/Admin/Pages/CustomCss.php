@@ -13,6 +13,7 @@ use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Storage;
 use Rubeanie\CustomCss\CustomCssPlugin;
+use Rubeanie\CustomCss\Rules\ClosedCss;
 
 /**
  * @property Schema $form
@@ -63,6 +64,7 @@ class CustomCss extends Page
                     ->label(trans('custom-css::strings.title'))
                     ->hiddenLabel()
                     ->language(Language::Css)
+                    ->rule(new ClosedCss())
                     ->helperText(trans('custom-css::strings.recovery', ['query' => '?custom-css=off'])),
             ]);
     }

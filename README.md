@@ -3,6 +3,7 @@
 A [Pelican](https://pelican.dev) plugin that adds a CSS editor to the admin area, for small changes that don't need a whole theme.
 
 - CSS editor with syntax highlighting
+- Won't save CSS with an unclosed bracket, quote or comment, and tells you the line
 - Applies to every panel page, including login and error pages
 - Loads after the active theme, so you can override it
 - No build step
