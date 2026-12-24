@@ -1,5 +1,7 @@
 # Custom CSS
 
+![The Custom CSS page cut into strips, each styled with different CSS](https://raw.githubusercontent.com/Rubeanie/pelican-custom-css/main/.github/cover.jpg)
+
 A [Pelican](https://pelican.dev) plugin that adds a CSS editor to the admin area, for small changes that don't need a whole theme.
 
 - CSS editor with syntax highlighting
