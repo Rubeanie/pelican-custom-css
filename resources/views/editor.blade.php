@@ -46,6 +46,11 @@
             --mistake-hover: var(--danger-950);
         }
 
+        /* The icon for CSS properties is an empty box, which looks like a missing one */
+        .cm-completionIcon {
+            display: none;
+        }
+
         .cm-lintRange {
             background: none;
             text-decoration: underline wavy var(--danger-500);
