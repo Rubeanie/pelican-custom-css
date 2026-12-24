@@ -29,6 +29,14 @@
         }
     }
 
+    /*
+     * Keeps everyday CSS, like * { font-family: ... } or button { ... }, from breaking the editor.
+     * This selector outranks one for plain elements, but any class outranks it, so styling the editor on purpose works.
+     */
+    html body div div div :where(.cm-editor, .cm-editor *) {
+        all: revert-layer;
+    }
+
     .cm-editor {
         --mistake: color-mix(in oklab, var(--danger-500) 12%, transparent);
         --mistake-hover: color-mix(in oklab, var(--danger-500) 22%, transparent);
