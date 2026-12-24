@@ -1,2 +1,63 @@
-# pelican-custom-css
-Add custom CSS to your Pelican panel directly from the admin interface.
+# Custom CSS
+
+A [Pelican](https://pelican.dev) plugin that adds a CSS editor to the admin area, for small changes that don't need a whole theme.
+
+- CSS editor with syntax highlighting
+- Applies to every panel page, including login and error pages
+- Loads after the active theme, so you can override it
+- No build step
+
+Needs Pelican 1.x.
+
+## Use
+
+Install the plugin, open **Custom CSS** in the admin area, write your CSS and save.
+
+```css
+/* Square buttons */
+.fi-btn {
+    border-radius: 0;
+}
+
+/* Only on server pages */
+.fi-panel-server .fi-btn {
+    border-radius: 4px;
+}
+
+/* Only in dark mode */
+.dark .fi-body {
+    background-color: #111;
+}
+```
+
+Each area has its own class: `.fi-panel-admin`, `.fi-panel-app` (the server list) and `.fi-panel-server`. Use your browser's inspector to find the class of anything else.
+
+It's plain CSS, so Tailwind's `@apply` won't work. Tabs that are already open may need a refresh to show a change.
+
+## If your CSS breaks the panel
+
+Add `?custom-css=off` to any panel address, such as `/admin/custom-css?custom-css=off`, to load that page without your CSS. It works for anyone who can edit the CSS, and on the login page.
+
+You can also turn the plugin off from the command line. Your CSS is kept.
+
+```sh
+php artisan p:plugin:disable custom-css
+```
+
+## Permissions
+
+Root admins can always edit the CSS. To let someone else, give their role the **Update** permission under **Custom Css**.
+
+Only give it to people you trust. CSS affects every user, and can disguise parts of a page or send information from it to another server.
+
+Hiding something with CSS doesn't stop anyone using it. Use Pelican's own permissions for that.
+
+## Where the CSS is stored
+
+In `storage/app/public/custom-css.css`, which Pelican keeps when it updates. The file is public, so don't put anything secret in it.
+
+Uninstalling the plugin leaves the file in place. Delete it if you no longer want it.
+
+## License
+
+[MIT](LICENSE)
