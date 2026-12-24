@@ -1,0 +1,18 @@
+{
+    "id": "custom-css",
+    "name": "Custom CSS",
+    "author": "Rubeanie",
+    "version": "1.0.0",
+    "description": "Add custom CSS to your panel from the admin area",
+    "category": "plugin",
+    "url": "https://github.com/Rubeanie/pelican-custom-css",
+    "update_url": "https://pelican.dev/plugins/custom-css/update.json",
+    "namespace": "Rubeanie\\CustomCss",
+    "class": "CustomCssPlugin",
+    "panels": [
+        "admin"
+    ],
+    "panel_version": "^1.0.0",
+    "api_version": 1,
+    "composer_packages": null
+}
