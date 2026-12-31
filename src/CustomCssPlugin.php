@@ -29,7 +29,7 @@ class CustomCssPlugin implements Plugin
     public function boot(Panel $panel): void {}
 
     /** Renders the <link> to the stylesheet, or nothing while there is no CSS. */
-    public static function link(): string
+    public static function renderStylesheet(): string
     {
         $disk = Storage::disk('public');
 

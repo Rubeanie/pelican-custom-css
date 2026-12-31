@@ -125,7 +125,7 @@ class CustomCss extends Page
             $this->redirect(static::getUrl());
         }
 
-        return CustomCssPlugin::link();
+        return CustomCssPlugin::renderStylesheet();
     }
 
     private function script(): string
