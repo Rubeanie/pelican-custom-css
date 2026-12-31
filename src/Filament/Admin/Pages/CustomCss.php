@@ -2,15 +2,17 @@
 
 namespace Rubeanie\CustomCss\Filament\Admin\Pages;
 
+use App\Enums\EditorLanguages;
 use App\Enums\TablerIcon;
+use App\Filament\Components\Forms\Fields\MonacoEditor;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Forms\Components\CodeEditor;
-use Filament\Forms\Components\CodeEditor\Enums\Language;
 use Filament\Notifications\Notification;
 use Filament\Pages\Concerns\HasUnsavedDataChangesAlert;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Html;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Js;
@@ -56,7 +58,8 @@ class CustomCss extends Page
         // Opening it as empty would make the next save replace CSS nobody saw
         abort_if($css === null, 500, trans('custom-css::strings.read_failed'));
 
-        $this->form->fill(['css' => $css]);
+        // The editor uses normal line endings, so a file from Windows would look changed
+        $this->form->fill(['css' => str_replace("\r\n", "\n", $css)]);
     }
 
     public function content(Schema $schema): Schema
@@ -69,11 +72,15 @@ class CustomCss extends Page
         return $schema
             ->statePath('data')
             ->components([
-                CodeEditor::make('css')
-                    ->label(trans('custom-css::strings.title'))
-                    ->hiddenLabel()
-                    ->language(Language::Css)
-                    ->helperText(fn () => CustomCssPlugin::view('editor', ['script' => $this->script()])),
+                // Has the class of Pelican's editor too, so a border from a theme goes around both
+                Group::make([
+                    MonacoEditor::make('css')
+                        ->label(trans('custom-css::strings.title'))
+                        ->hiddenLabel()
+                        ->language(EditorLanguages::css),
+                    Html::make(fn () => CustomCssPlugin::view('issues', ['script' => $this->script()])),
+                ])->id('custom-css-editor')->extraAttributes(['class' => 'custom-css-editor fme-wrapper']),
+                Html::make(fn () => CustomCssPlugin::view('help')),
             ]);
     }
 
@@ -87,14 +94,13 @@ class CustomCss extends Page
                 ->tooltip(trans('filament-panels::resources/pages/edit-record.form.actions.save.label'))
                 ->keyBindings(['mod+s'])
                 ->livewireTarget('save')
-                // The browser checks the CSS first. If the check can't load, save without it.
+                // The browser checks the CSS first. If that breaks, save without it.
                 ->alpineClickHandler(function () {
                     $script = Js::from($this->script());
-                    $strings = Js::from(trans('custom-css::strings.check'));
 
                     return <<<JS
                         import({$script})
-                            .then(({ save }) => save(\$wire, {$strings}))
+                            .then(({ save }) => save(\$wire))
                             .catch((error) => (console.error(error), \$wire.save()))
                         JS;
                 }),

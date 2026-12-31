@@ -47,7 +47,7 @@ class CustomCssPlugin implements Plugin
      *
      * @param  array<string, string>  $data
      */
-    public static function view(string $name, array $data): View
+    public static function view(string $name, array $data = []): View
     {
         return view()->file(plugin_path('custom-css', 'resources', 'views', "$name.blade.php"), $data);
     }
