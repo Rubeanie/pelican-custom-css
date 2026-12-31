@@ -20,7 +20,7 @@ class CustomCssPluginProvider extends ServiceProvider
         // Hooks run in the order they were added. Themes also use HEAD_END, so add ours once the page is rendering.
         FilamentView::registerRenderHook(
             PanelsRenderHook::HEAD_START,
-            fn () => FilamentView::registerRenderHook(PanelsRenderHook::HEAD_END, fn () => $this->isTurnedOff() ? '' : CustomCssPlugin::link()),
+            fn () => FilamentView::registerRenderHook(PanelsRenderHook::HEAD_END, fn () => $this->isTurnedOff() ? '' : CustomCssPlugin::renderStylesheet()),
         );
     }
 

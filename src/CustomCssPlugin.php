@@ -29,7 +29,7 @@ class CustomCssPlugin implements Plugin
     public function boot(Panel $panel): void {}
 
     /** Renders the <link> to the stylesheet, or nothing while there is no CSS. */
-    public static function link(): string
+    public static function renderStylesheet(): string
     {
         $disk = Storage::disk('public');
 
@@ -47,7 +47,7 @@ class CustomCssPlugin implements Plugin
      *
      * @param  array<string, string>  $data
      */
-    public static function view(string $name, array $data): View
+    public static function view(string $name, array $data = []): View
     {
         return view()->file(plugin_path('custom-css', 'resources', 'views', "$name.blade.php"), $data);
     }
