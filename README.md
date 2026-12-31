@@ -4,8 +4,8 @@
 
 A [Pelican](https://pelican.dev) plugin that adds a CSS editor to the admin area, for small changes that don't need a whole theme.
 
-- CSS editor with syntax highlighting
-- Points out mistakes before saving, like a missing semicolon or a mistyped property, using VS Code's CSS checker
+- Uses the same editor as Pelican's file manager, with suggestions, search and a color picker
+- Points out mistakes while you type, like in VS Code, and offers fixes for common ones
 - Applies to every panel page, including login and error pages
 - Loads after the active theme, so you can override it
 - No build step
@@ -35,7 +35,11 @@ Install the plugin, open **Custom CSS** in the admin area, write your CSS and sa
 
 Each area has its own class: `.fi-panel-admin`, `.fi-panel-app` (the server list) and `.fi-panel-server`. Use your browser's inspector to find the class of anything else.
 
-If your CSS has a mistake, it's listed under the code instead of being saved, often with a **Fix** button. You can always save anyway: the check may not know the newest CSS yet.
+Issues are underlined while you type. Point at one to see what's wrong, or use the light bulb (`Ctrl+.`) to fix it. `F8` goes to the next one. The bar under the code counts them, and opens the list.
+
+Red ones, like a missing `}`, can break the CSS around them, so saving stops until you fix them or choose **Save anyway**. Yellow ones, like a mistyped property, don't stop you.
+
+You can style the editor on this page as well. `.custom-css-editor` is the whole block, and the classes of the bar and the list start with `custom-css-issues`.
 
 It's plain CSS, so Tailwind's `@apply` won't work. Tabs that are already open may need a refresh to show a change.
 
@@ -54,7 +58,7 @@ Put them in the panel's `storage/app/public` folder (`/pelican-data/storage` in 
 }
 ```
 
-Subfolders work too, like `url(images/logo.png)`. Files anywhere else on the server won't load. You can also link to a full web address, but every visitor's browser then contacts that site.
+Subfolders work too, like `url(images/logo.png)`. You can also link to a full web address, but every visitor's browser then contacts that site.
 
 ## If your CSS breaks the panel
 
