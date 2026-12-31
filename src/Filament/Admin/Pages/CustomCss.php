@@ -50,7 +50,13 @@ class CustomCss extends Page
 
     public function mount(): void
     {
-        $this->form->fill(['css' => Storage::disk('public')->get(CustomCssPlugin::FILE) ?? '']);
+        $disk = Storage::disk('public');
+        $css = $disk->exists(CustomCssPlugin::FILE) ? $disk->get(CustomCssPlugin::FILE) : '';
+
+        // Opening it as empty would make the next save replace CSS nobody saw
+        abort_if($css === null, 500, trans('custom-css::strings.read_failed'));
+
+        $this->form->fill(['css' => $css]);
     }
 
     public function content(Schema $schema): Schema

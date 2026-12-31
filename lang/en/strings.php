@@ -14,4 +14,5 @@ return [
     ],
     'saved' => 'Custom CSS saved',
     'save_failed' => 'Could not write the CSS file. Check that storage/app/public is writable.',
+    'read_failed' => 'Could not read the CSS file. Check the permissions of storage/app/public.',
 ];
