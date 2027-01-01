@@ -2,19 +2,32 @@
 
 ![The Custom CSS page cut into strips, each styled with different CSS](https://raw.githubusercontent.com/Rubeanie/pelican-custom-css/main/.github/cover.jpg)
 
-A [Pelican](https://pelican.dev) plugin that adds a CSS editor to the admin area, for small changes that don't need a whole theme.
+A [Pelican](https://pelican.dev) plugin for small CSS changes on top of your theme, like hiding a graph you don't need or changing a corner radius.
 
 - Uses the same editor as Pelican's file manager, with suggestions, search and a color picker
 - Points out mistakes while you type, like in VS Code, and offers fixes for common ones
 - Applies to every panel page, including login and error pages
-- Loads after the active theme, so you can override it
+- Loads on top of whichever theme a user picks
 - No build step
 
 Needs Pelican 1.x.
 
+## Install
+
+1. Open **Plugins** in the admin area and click **Import from URL**, the globe icon.
+2. Paste this link and submit:
+
+   ```
+   https://github.com/Rubeanie/pelican-custom-css/archive/refs/heads/main.zip
+   ```
+
+3. Open the **⋮** menu next to Custom CSS and click **Install**.
+
+To update, import the same link again. Your CSS is kept.
+
 ## Use
 
-Install the plugin, open **Custom CSS** in the admin area, write your CSS and save.
+Open **Custom CSS** in the admin area, write your CSS and save.
 
 ```css
 /* Square buttons */
